@@ -388,12 +388,12 @@ install_user() {
   esac
 }
 
-# Boot.dev CLI's go.mod wants Go 1.24. Distro Go often lags (Debian 12 ships
-# 1.19), and Debian and Fedora pin GOTOOLCHAIN=local, so an old go will not
-# fetch a newer toolchain by itself.
-go_min_minor=24
+# subfinder's go.mod wants Go 1.26 (Boot.dev CLI's wants 1.24). Distro Go often
+# lags (Debian 12 ships 1.19), and Debian and Fedora pin GOTOOLCHAIN=local, so
+# an old go will not fetch a newer toolchain by itself.
+go_min_minor=26
 
-# True when the version string $1 (such as go1.24.2) is at least
+# True when the version string $1 (such as go1.26.2) is at least
 # 1.$go_min_minor.
 go_version_ok() {
   local v=${1#go} major minor
@@ -406,7 +406,7 @@ go_version_ok() {
   [ "$major" -gt 1 ] || { [ "$major" -eq 1 ] && [ "$minor" -ge "$go_min_minor" ]; }
 }
 
-# True when the go on PATH is new enough for bootdev.
+# True when the go on PATH is new enough for the `go install` tools below.
 go_new_enough() {
   local v
   have go || return 1
@@ -1037,32 +1037,41 @@ if have cf; then
   fi
 fi
 
-# Boot.dev CLI. Lands in ~/go/bin (on PATH above).
-# https://github.com/bootdotdev/bootdev
+# Go tools: Boot.dev CLI and subfinder. They land in ~/go/bin (on PATH above).
 # ~/.local/go/bin goes first so the go.dev Go wins over an old distro one.
 export PATH="$HOME/.local/go/bin:$HOME/go/bin:$PATH"
 # Go even when bootdev is already there: bootdev runs `go` for its version
 # check and upgrades, and prompts on every `bootdev run` without it.
 if ! go_new_enough; then
   if [ "$PM" = brew ]; then
-    log "Installing Go (needed for Boot.dev CLI)"
+    log "Installing Go (needed for Boot.dev CLI and subfinder)"
     install_pkg go || warn "brew could not install go"
   elif [ "$PM_WRITE" = 1 ] && ! have go; then
-    log "Installing Go (needed for Boot.dev CLI)"
+    log "Installing Go (needed for Boot.dev CLI and subfinder)"
     install_pkg go || warn "$PM has no '$(pkg_name "$PM" go)'"
   fi
   # Distro Go too old, missing, or the package db is read-only.
   if [ "$PM" != brew ] && ! go_new_enough; then
     log "Installing Go 1.$go_min_minor+ from go.dev into ~/.local/go"
-    install_go_user || warn "could not install Go; install Go 1.$go_min_minor+ yourself for bootdev"
+    install_go_user || warn "could not install Go; install Go 1.$go_min_minor+ yourself for bootdev and subfinder"
   fi
 fi
+# Boot.dev CLI. https://github.com/bootdotdev/bootdev
 if have bootdev; then
   log "Boot.dev CLI already installed"
 elif go_new_enough || [ "${DRY_RUN:-0}" = 1 ]; then
   log "Installing Boot.dev CLI"
   run go install github.com/bootdotdev/bootdev@latest ||
     warn "go install bootdev failed"
+fi
+# subfinder: passive subdomain enumeration.
+# https://github.com/projectdiscovery/subfinder
+if have subfinder; then
+  log "subfinder already installed"
+elif go_new_enough || [ "${DRY_RUN:-0}" = 1 ]; then
+  log "Installing subfinder"
+  run go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest ||
+    warn "go install subfinder failed"
 fi
 
 # OpenJDK. Homebrew's openjdk@N is keg-only and a distro JDK need not be the
@@ -1124,7 +1133,7 @@ log "Verifying what the shell config will find"
 missing=0
 # zsh is a prerequisite rather than a package here. Vendor CLIs above;
 # ssh-agent ships with OpenSSH.
-for tool in zsh nvm node pnpm oh-my-posh cf go bootdev tailscale dotenv dotenv-linter ssh-agent ssh-add; do
+for tool in zsh nvm node pnpm oh-my-posh cf go bootdev subfinder tailscale dotenv dotenv-linter ssh-agent ssh-add; do
   check "$tool" "$tool" || missing=$((missing + 1))
 done
 check claude claude || missing=$((missing + 1))
