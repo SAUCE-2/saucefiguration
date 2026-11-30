@@ -41,13 +41,13 @@ for pm in brew apt-get dnf zypper; do
     exit 1
   }
 done
-for v in go1.24.2 go1.24 go1.25.3 go2.0; do
+for v in go1.26.2 go1.26 go1.27.3 go2.0; do
   go_version_ok "$v" || {
     echo "go_version_ok $v should pass" >&2
     exit 1
   }
 done
-for v in go1.19.8 go1.23.4 go1.9 devel garbage; do
+for v in go1.19.8 go1.25.3 go1.9 devel garbage; do
   go_version_ok "$v" && {
     echo "go_version_ok $v should fail" >&2
     exit 1
