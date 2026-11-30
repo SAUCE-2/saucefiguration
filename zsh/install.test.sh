@@ -271,6 +271,32 @@ printf '%s\n' "$out" | grep -q 'dotenv-linter already installed' || {
   exit 1
 }
 
+# Every agent CLI goes through its vendor script; a second name counts too.
+out=$(PATH=/usr/bin:/bin DRY_RUN=1 install_agent_clis)
+for url in https://claude.ai/install.sh https://antigravity.google/cli/install.sh https://cursor.com/install; do
+  printf '%s\n' "$out" | grep -q "curl -fsSL $url | bash" || {
+    printf 'install_agent_clis dry-run missed %s\n%s\n' "$url" "$out" >&2
+    exit 1
+  }
+done
+printf '#!/bin/sh\n' >"$work/bin/agent"
+chmod +x "$work/bin/agent"
+out=$(PATH="$work/bin:/usr/bin:/bin" DRY_RUN=1 install_agent_clis)
+printf '%s\n' "$out" | grep -q 'Cursor CLI already installed' || {
+  printf 'install_agent_clis should accept agent for Cursor CLI\n%s\n' "$out" >&2
+  exit 1
+}
+
+# A failed download must warn, not pass an empty script to bash.
+mkdir -p "$work/nocurl"
+printf '#!/bin/sh\nexit 22\n' >"$work/nocurl/curl"
+chmod +x "$work/nocurl/curl"
+out=$(PATH="$work/nocurl:/usr/bin:/bin" install_agent_cli 'Test CLI' https://example.invalid/x no-such-cli 2>&1)
+printf '%s\n' "$out" | grep -q 'could not install Test CLI' || {
+  printf 'install_agent_cli should warn when curl fails\n%s\n' "$out" >&2
+  exit 1
+}
+
 weh="$work/weh"
 mkdir -p "$weh"
 printf 'keep\n' >"$weh/.bashrc"

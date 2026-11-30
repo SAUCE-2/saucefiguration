@@ -799,6 +799,40 @@ install_tstack() {
   run "$HOME/.local/bin/update-tstack" || fail "tstack skills"
 }
 
+# Agent CLIs from their vendors' install scripts, the same on Darwin and
+# Linux. Each lands in ~/.local/bin and updates itself, which the Homebrew
+# casks would not. $1 names it, $2 is the script URL, $3.. the binaries that
+# count as installed.
+agent_clis="
+  Claude Code|https://claude.ai/install.sh|claude
+  Antigravity CLI|https://antigravity.google/cli/install.sh|agy
+  Cursor CLI|https://cursor.com/install|cursor-agent agent
+"
+
+install_agent_cli() {
+  local name=$1 url=$2 cmd
+  shift 2
+  for cmd in "$@"; do
+    if have "$cmd"; then
+      log "$name already installed"
+      return 0
+    fi
+  done
+  log "Installing $name"
+  run bash -o pipefail -c "curl -fsSL $url | bash" || warn "could not install $name ($url)"
+}
+
+install_agent_clis() {
+  local name url bins
+  while IFS='|' read -r name url bins; do
+    name=${name#"${name%%[![:space:]]*}"}
+    [ -n "$name" ] || continue
+    # Word splitting on bins is deliberate: one tool, several names.
+    # shellcheck disable=SC2086
+    install_agent_cli "$name" "$url" $bins
+  done <<<"$agent_clis"
+}
+
 # install.test.sh sources this file for the functions above and nothing else.
 if [ "${SAUCE_LIB_ONLY:-0}" = 1 ]; then
   return 0
@@ -1072,6 +1106,8 @@ for pkg in dotenv dotenv-linter; do
   install_webi "$pkg"
 done
 
+install_agent_clis
+
 # Apple's /usr/bin/nano is Pico: save is Ctrl+O, and it cannot be rebound.
 # GNU nano (Homebrew) saves with Ctrl+S once XOFF is off. `command -v nano`
 # hits Pico, so that check cannot decide this.
@@ -1091,6 +1127,9 @@ missing=0
 for tool in zsh nvm node pnpm oh-my-posh cf go bootdev tailscale dotenv dotenv-linter ssh-agent ssh-add; do
   check "$tool" "$tool" || missing=$((missing + 1))
 done
+check claude claude || missing=$((missing + 1))
+check agy agy || missing=$((missing + 1))
+check cursor-agent cursor-agent agent || missing=$((missing + 1))
 
 for entry in $packages; do
   binaries=${entry#*:}
