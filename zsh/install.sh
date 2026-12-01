@@ -38,6 +38,7 @@ packages="
   git-delta:delta
   tmux:tmux
   micro:micro
+  htop:htop
   gh:gh
   fzf-tab:
   zsh-autosuggestions:
