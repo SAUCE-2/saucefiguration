@@ -7,6 +7,9 @@
   - Bad: `analyze`, `uncategorized`, `normalize`, `color`
 - **Call out inaccurate or misleading names**, including mine and ones in a plan, instead of carrying them over. Suggest a better name.
 - **Justify suggestions on their merits.** Say when an idea is copied from another project or plan, and check that it still fits.
+- **No taglines, helper text or secondary labels in UIs.** If a screen needs them to make sense, fix the layout instead. Error messages, empty states and counts stay.
+  - Good: a "Search" placeholder; a lock icon on a locked item
+  - Bad: "You can skip setup at any time."; "Search titles and URLs"; a tooltip saying "Unlock the collection first"
 
 # Second brain: `~/ClaudeBrain`
 
