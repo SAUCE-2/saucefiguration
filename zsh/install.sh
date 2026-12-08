@@ -1023,6 +1023,19 @@ else
   warn "no npm; Cloudflare CLI needs Node 22.18+ (npm install --global cf)"
 fi
 
+# Wrangler, the Workers CLI. Projects pin their own copy; this global one is
+# for account work outside a project (login, queues, KV, D1).
+if have wrangler; then
+  log "Wrangler already installed"
+elif have npm; then
+  log "Installing Wrangler"
+  # Same npm 11 install-script gate as cf: workerd and esbuild fetch their
+  # binaries in postinstall.
+  run npm install --global --allow-scripts=esbuild,workerd wrangler || warn "npm could not install wrangler"
+else
+  warn "no npm; Wrangler needs Node.js (npm install --global wrangler)"
+fi
+
 # Completion bootstrap only. Tab still shells out to `cf` later. The .zshrc
 # sources this file; this script does not edit dotfiles.
 if have cf; then
@@ -1134,7 +1147,7 @@ log "Verifying what the shell config will find"
 missing=0
 # zsh is a prerequisite rather than a package here. Vendor CLIs above;
 # ssh-agent ships with OpenSSH.
-for tool in zsh nvm node pnpm oh-my-posh cf go bootdev subfinder tailscale dotenv dotenv-linter ssh-agent ssh-add; do
+for tool in zsh nvm node pnpm oh-my-posh cf wrangler go bootdev subfinder tailscale dotenv dotenv-linter ssh-agent ssh-add; do
   check "$tool" "$tool" || missing=$((missing + 1))
 done
 check claude claude || missing=$((missing + 1))
