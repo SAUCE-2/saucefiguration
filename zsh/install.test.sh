@@ -273,7 +273,7 @@ printf '%s\n' "$out" | grep -q 'dotenv-linter already installed' || {
 
 # Every agent CLI goes through its vendor script; a second name counts too.
 out=$(PATH=/usr/bin:/bin DRY_RUN=1 install_agent_clis)
-for url in https://claude.ai/install.sh https://antigravity.google/cli/install.sh https://cursor.com/install; do
+for url in https://claude.ai/install.sh https://antigravity.google/cli/install.sh https://cursor.com/install https://chatgpt.com/codex/install.sh; do
   printf '%s\n' "$out" | grep -q "curl -fsSL $url | bash" || {
     printf 'install_agent_clis dry-run missed %s\n%s\n' "$url" "$out" >&2
     exit 1
