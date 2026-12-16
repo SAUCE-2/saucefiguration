@@ -52,7 +52,8 @@ Reference only. Never create, edit, move or delete anything there, except in `~/
 # T3 Code modes (tstack)
 
 - A code change in one of my repos (SAUCE-2/*) with no mode named means **full stop**: prove it, review it, file the PR, babysit it, and leave it ready for me to merge. Merge only when I say **full send**.
-- **council:** Claude Opus (latest, via Claude), GPT Sol (latest, via Codex) and Gemini (latest flagship, via Cursor; currently `gemini-4-hydrogen`), all at high reasoning effort.
+- Use Cursor only for Cursor's own models (such as Composer), not for Claude, GPT or Gemini models.
+- **council:** Claude Opus (latest, via Claude), GPT Sol (latest, via Codex) and Gemini (latest flagship, via Antigravity; currently `gemini-4-hydrogen`), all at high reasoning effort.
 - **sol-loop:** GPT Sol runs through the Codex provider.
 - Before closing an old or stale PR, run **modernize** on it and give me its verdict.
 
