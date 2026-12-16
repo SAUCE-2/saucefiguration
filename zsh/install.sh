@@ -808,6 +808,7 @@ agent_clis="
   Claude Code|https://claude.ai/install.sh|claude
   Antigravity CLI|https://antigravity.google/cli/install.sh|agy
   Cursor CLI|https://cursor.com/install|cursor-agent agent
+  Codex CLI|https://chatgpt.com/codex/install.sh|codex
 "
 
 install_agent_cli() {
@@ -1153,6 +1154,7 @@ done
 check claude claude || missing=$((missing + 1))
 check agy agy || missing=$((missing + 1))
 check cursor-agent cursor-agent agent || missing=$((missing + 1))
+check codex codex || missing=$((missing + 1))
 
 for entry in $packages; do
   binaries=${entry#*:}
