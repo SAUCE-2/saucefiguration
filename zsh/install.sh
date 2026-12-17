@@ -617,11 +617,12 @@ install_dotfiles() {
   done
 
   # One global AGENTS.md, copied to where each agent looks for its global
-  # rules: Codex and OpenCode read theirs as is. Claude only reads CLAUDE.md,
-  # which is not replaced (other tools keep their own blocks in it), so it
-  # gains a line importing ours. T3 Code's Claude provider reads it too.
+  # rules: Codex, OpenCode and Antigravity read theirs as is. Claude only reads
+  # CLAUDE.md, which is not replaced (other tools keep their own blocks in it),
+  # so it gains a line importing ours. T3 Code's Claude provider reads it too.
   copy_file "$root/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
   copy_file "$root/agents/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
+  copy_file "$root/agents/AGENTS.md" "$HOME/.gemini/AGENTS.md"
   copy_file "$root/agents/AGENTS.md" "$HOME/.claude/AGENTS.md"
   add_line "$HOME/.claude/CLAUDE.md" '@~/.claude/AGENTS.md'
   # Before AGENTS.md, the same rules were ~/.claude/saucefiguration.md.

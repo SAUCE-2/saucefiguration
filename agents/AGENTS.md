@@ -24,7 +24,7 @@ Reference only. Never create, edit, move or delete anything there, except in `~/
 
 # Git
 
-- Never commit straight to `main`, including in private repos. Branch and open a PR.
+- Never commit or push straight to `main`, including in private repos, unless I explicitly tell you to. Branch and open a PR.
 - Don't stage or commit unless I ask, or a mode like **full stop** calls for it.
 - Before pushing, rebase onto the latest `main` unless I say otherwise, and squash wip or fixup commits into logical ones.
 - Commit messages are one short sentence in conventional-commit form (`feat(scope): ...`), unless the repo sets its own style.
