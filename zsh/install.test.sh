@@ -567,7 +567,7 @@ printf '%s\n' "$err" | grep -q "replacing $home/.zshrc" || {
   echo "ssh config mode: $(file_mode "$home/.ssh/config")" >&2
   exit 1
 }
-for dest in .codex/AGENTS.md .config/opencode/AGENTS.md .claude/AGENTS.md; do
+for dest in .codex/AGENTS.md .config/opencode/AGENTS.md .gemini/AGENTS.md .claude/AGENTS.md; do
   [ "$(cat "$home/$dest" 2>/dev/null)" = 'agent rules' ] || {
     echo "install_dotfiles missed agents/AGENTS.md -> ~/$dest" >&2
     exit 1
@@ -728,7 +728,7 @@ for src in "$real_root/ssh"/* "$real_root/ssh"/.[!.]*; do
     exit 1
   }
 done
-for dest in .codex/AGENTS.md .config/opencode/AGENTS.md .claude/AGENTS.md; do
+for dest in .codex/AGENTS.md .config/opencode/AGENTS.md .gemini/AGENTS.md .claude/AGENTS.md; do
   cmp -s "$real_root/agents/AGENTS.md" "$real_home/$dest" || {
     echo "install_dotfiles missed real agents/AGENTS.md -> ~/$dest" >&2
     exit 1

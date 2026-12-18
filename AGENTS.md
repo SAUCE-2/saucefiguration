@@ -22,7 +22,8 @@ offers to pull and re-run it when the clone gets new commits.
 - `tmux/.tmux.conf` -> `~/.tmux.conf`.
 - `agents/`: the user's global agent setup, not this repo's.
   `AGENTS.md` is the global agent rules, copied to `~/.codex/AGENTS.md`,
-  `~/.config/opencode/AGENTS.md` and `~/.claude/AGENTS.md`.
+  `~/.config/opencode/AGENTS.md`, `~/.gemini/AGENTS.md` and
+  `~/.claude/AGENTS.md`.
   `~/.claude/CLAUDE.md` is never replaced, since other tools keep blocks in
   it; it only gains an `@~/.claude/AGENTS.md` import line if missing (and
   loses the old `@~/.claude/saucefiguration.md` one). Claude and T3 Code's
