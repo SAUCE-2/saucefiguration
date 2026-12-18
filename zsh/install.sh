@@ -389,6 +389,18 @@ install_user() {
   esac
 }
 
+# Track the latest 26.x, but reject mirrors behind the CVE-2026-143945 fix.
+node_min=26.15.1
+node_major=${node_min%%.*}
+node_version_ok() {
+  local major minor patch
+  IFS=. read -r major minor patch <<< "$node_min"
+  [[ $1 =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || return 1
+  [ "${BASH_REMATCH[1]}" = "$major" ] || return 1
+  [ "${BASH_REMATCH[2]}" -gt "$minor" ] ||
+    { [ "${BASH_REMATCH[2]}" -eq "$minor" ] && [ "${BASH_REMATCH[3]}" -ge "$patch" ]; }
+}
+
 # subfinder's go.mod wants Go 1.26 (Boot.dev CLI's wants 1.24). Distro Go often
 # lags (Debian 12 ships 1.19), and Debian and Fedora pin GOTOOLCHAIN=local, so
 # an old go will not fetch a newer toolchain by itself.
@@ -953,7 +965,6 @@ fi
 
 # Node.js the way nodejs.org suggests: nvm, then Node, then pnpm via Corepack.
 # Same on Darwin; nvm does not support its Homebrew formula.
-node_major=26
 export NVM_DIR="$HOME/.nvm"
 if [ -s "$NVM_DIR/nvm.sh" ]; then
   log "nvm already installed"
@@ -965,19 +976,24 @@ else
 fi
 
 # nvm is a shell function, so load it here. nvm.sh trips over `set -u`.
-if [ -s "$NVM_DIR/nvm.sh" ]; then
+log "Installing the latest Node.js $node_major.x (minimum $node_min)"
+if [ "$DRY_RUN" = 1 ]; then
+  run nvm install "$node_major"
+  run nvm alias default "$node_major"
+elif [ -s "$NVM_DIR/nvm.sh" ]; then
   set +u
   # shellcheck disable=SC1091
   . "$NVM_DIR/nvm.sh"
-  log "Installing Node.js $node_major"
-  run nvm install "$node_major" || warn "nvm could not install Node.js $node_major"
-  run nvm alias default "$node_major" || warn "nvm could not make Node.js $node_major its default"
+  if node_version=$(nvm version-remote "$node_major") && node_version_ok "$node_version"; then
+    if ! run nvm install "$node_version" || ! run nvm alias default "$node_major"; then
+      fail "Node.js $node_version setup"
+    fi
+  else
+    fail "Node.js version check" "could not find Node.js $node_major.x at or above $node_min"
+  fi
   set -u
-elif [ "${DRY_RUN:-0}" = 1 ]; then
-  log "Installing Node.js $node_major"
-  printf '   would run: nvm install %s\n' "$node_major"
 else
-  warn "no nvm; install Node.js yourself"
+  warn "no nvm; install Node.js $node_min or later yourself"
 fi
 
 if have pnpm; then
