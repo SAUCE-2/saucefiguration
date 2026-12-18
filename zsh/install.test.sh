@@ -41,6 +41,15 @@ for pm in brew apt-get dnf zypper; do
     exit 1
   }
 done
+for v in v26.15.1 v26.15.10 v26.16.0; do
+  node_version_ok "$v" || { echo "node_version_ok $v should pass" >&2; exit 1; }
+done
+for v in v26.14.99 v26.15.0 v26.15.1-rc.1 v27.0.0 N/A; do
+  if node_version_ok "$v"; then
+    echo "node_version_ok $v should fail" >&2
+    exit 1
+  fi
+done
 for v in go1.26.2 go1.26 go1.27.3 go2.0; do
   go_version_ok "$v" || {
     echo "go_version_ok $v should pass" >&2
