@@ -31,6 +31,13 @@ Reference only. Never create, edit, move or delete anything there, except in `~/
 - Outside SAUCE-2 repos, don't open a PR unless I ask.
 - Never merge a PR while its checks are pending or failing.
 
+# Public-repo opsec
+
+- Before staging, committing, pushing or opening a PR in any public repository, audit the diff, commit messages, branch name and PR title/body for anything that should stay private.
+- Never publish secrets (keys, credentials, `.env` files), private network details (VPN or overlay network names, private IP ranges, ACLs, open ports), machine details (hostnames, per-host usernames, absolute home directories), private repository names or work, or personal details (real names, account IDs, or any email other than `s@sauce2.com`).
+- Check added lines in the staged diff for private paths, private IPs, credentials and unexpected email addresses before committing.
+- If you find something that should not be public — already committed or not — stop and tell me. Never rewrite history or force-push on your own.
+
 # Tests
 
 - Prefer tests that run real code over mocks. When logic can only be tested through mocks, say so and suggest how to split it out.
