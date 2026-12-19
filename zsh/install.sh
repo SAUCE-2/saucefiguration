@@ -972,7 +972,7 @@ if [ -s "$NVM_DIR/nvm.sh" ]; then
 else
   log "Installing nvm into ~/.nvm"
   # PROFILE=/dev/null: the .zshrc in this repo already loads nvm.
-  run bash -c 'curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | PROFILE=/dev/null bash' ||
+  run bash -c 'curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | PROFILE=/dev/null bash' ||
     fail "nvm install"
 fi
 
