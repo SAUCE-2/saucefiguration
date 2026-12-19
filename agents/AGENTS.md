@@ -12,9 +12,9 @@
 
 Use this shared Obsidian vault in every session, whatever the working directory. Syncthing keeps the notes in sync across devices.
 
-- On macOS and native Linux, use `~/notes/AgentBrain`. Keep project checkouts under `~/repos`.
-- On Windows, use `%USERPROFILE%\Documents\Notes\AgentBrain`. In WSL, use that same folder under the mounted Windows user profile.
-- Use the vault directly. Do not create a compatibility link in the home directory.
+- On macOS and native Linux, use `~/notes/AgentBrain`.
+- On Windows, use `%USERPROFILE%\Notes\AgentBrain`. In WSL, use that same folder under the mounted Windows user profile.
+- Keep project checkouts under `~/repos` on every platform. Use the vault directly. Do not create a compatibility link in the home directory.
 
 - **Start of real work:** read `CRITICAL_FACTS.md` and `index.md` (Claude gets them from a session hook), then the relevant project note in `wiki/projects/` and recent `wiki/logs/`. Search the vault for the topic before asking me to re-explain.
 - **After meaningful work, without being asked:** write a session log in `wiki/logs/YYYY-MM-DD - Description.md`, update or create the project note, append to `wiki/daily/YYYY-MM-DD.md` and `log.md`, and add new notes to `index.md`.
@@ -22,9 +22,11 @@ Use this shared Obsidian vault in every session, whatever the working directory.
 - Never store secrets there. Note where a secret lives, never its value.
 - Read `_CLAUDE.md` in the vault root before writing to it.
 
-# My personal vault: `~/Obby`
+# My personal vault
 
-Reference only. Never create, edit, move or delete anything there, except in `~/Obby/+/Agents/`, for notes I should see in my own vault. Match Obby's frontmatter: `tags`, `up`, `sources`, `related`, `created: "[[YYYY-MM-DD]]"`.
+Obby lives alongside Agent Brain at `~/notes/Obby` on macOS and `%USERPROFILE%\Notes\Obby` on Windows. In WSL, use the same Windows vault.
+
+Reference only. Never create, edit, move or delete anything there, except in the vault’s `+/Agents/` folder, for notes I should see in my own vault. Match Obby's frontmatter: `tags`, `up`, `sources`, `related`, `created: "[[YYYY-MM-DD]]"`.
 
 # Git
 
