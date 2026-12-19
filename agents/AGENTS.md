@@ -8,19 +8,25 @@
 - **Call out inaccurate or misleading names**, including mine and ones in a plan, instead of carrying them over. Suggest a better name.
 - **Justify suggestions on their merits.** Say when an idea is copied from another project or plan, and check that it still fits.
 
-# Second brain: `~/ClaudeBrain`
+# Agent Brain
 
-The agents' shared long-term memory of everything we work on together. Use it in every session, whatever the working directory. It is an Obsidian vault, synced between my machines with Remotely Save; it will move to a server on my tailnet, and this section will say so when it does.
+Use this shared Obsidian vault in every session, whatever the working directory. Syncthing keeps the notes in sync across devices.
+
+- On macOS and native Linux, use `~/notes/AgentBrain`.
+- On Windows, use `%USERPROFILE%\Notes\AgentBrain`. In WSL, use that same folder under the mounted Windows user profile.
+- Keep project checkouts under `~/repos` on every platform. Use the vault directly. Do not create a compatibility link in the home directory.
 
 - **Start of real work:** read `CRITICAL_FACTS.md` and `index.md` (Claude gets them from a session hook), then the relevant project note in `wiki/projects/` and recent `wiki/logs/`. Search the vault for the topic before asking me to re-explain.
 - **After meaningful work, without being asked:** write a session log in `wiki/logs/YYYY-MM-DD - Description.md`, update or create the project note, append to `wiki/daily/YYYY-MM-DD.md` and `log.md`, and add new notes to `index.md`.
 - Note which machine the work happened on when it matters (paths or tools that exist on one machine only).
 - Never store secrets there. Note where a secret lives, never its value.
-- Full rules, read when writing to the vault: `~/ClaudeBrain/_CLAUDE.md`.
+- Read `_CLAUDE.md` in the vault root before writing to it.
 
-# My personal vault: `~/Obby`
+# My personal vault
 
-Reference only. Never create, edit, move or delete anything there, except in `~/Obby/+/Agents/`, for notes I should see in my own vault. Match Obby's frontmatter: `tags`, `up`, `sources`, `related`, `created: "[[YYYY-MM-DD]]"`.
+Obby lives alongside Agent Brain at `~/notes/Obby` on macOS and `%USERPROFILE%\Notes\Obby` on Windows. In WSL, use the same Windows vault.
+
+Reference only. Never create, edit, move or delete anything there, except in the vault’s `+/Agents/` folder, for notes I should see in my own vault. Match Obby's frontmatter: `tags`, `up`, `sources`, `related`, `created: "[[YYYY-MM-DD]]"`.
 
 # Git
 
