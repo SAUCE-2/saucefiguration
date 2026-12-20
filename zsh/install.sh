@@ -403,20 +403,43 @@ node_version_ok() {
 
 # subfinder's go.mod wants Go 1.26 (Boot.dev CLI's wants 1.24). Distro Go often
 # lags (Debian 12 ships 1.19), and Debian and Fedora pin GOTOOLCHAIN=local, so
-# an old go will not fetch a newer toolchain by itself.
+# an old go will not fetch a newer toolchain by itself. Enforce the 2026-12-08
+# security release floors (1.26.12 / 1.27.5; CVE-2026-97050, CVE-2026-97053).
 go_min_minor=26
+go_min_patch_26=12
+go_min_patch_27=5
 
-# True when the version string $1 (such as go1.26.2) is at least
-# 1.$go_min_minor.
+# True when the version string $1 (such as go1.27.5) meets the minimum
+# compatibility and security floors (1.26.12+, 1.27.5+, or 1.28+ / 2+).
 go_version_ok() {
-  local v=${1#go} major minor
+  local v=${1#go} major minor rest patch=0
   major=${v%%.*}
-  minor=${v#*.}
-  minor=${minor%%[!0-9]*}
-  case "$major:$minor" in
+  rest=${v#*.}
+  [ "$rest" != "$v" ] || return 1
+  minor=${rest%%.*}
+  if [ "$minor" != "$rest" ]; then
+    patch=${rest#*.}
+    patch=${patch%%[!0-9]*}
+    [ -n "$patch" ] || return 1
+  else
+    minor=${minor%%[!0-9]*}
+  fi
+  case "$major:$minor:$patch" in
     *[!0-9:]* | :* | *:) return 1 ;;
   esac
-  [ "$major" -gt 1 ] || { [ "$major" -eq 1 ] && [ "$minor" -ge "$go_min_minor" ]; }
+  if [ "$major" -gt 1 ]; then
+    return 0
+  fi
+  [ "$major" -eq 1 ] || return 1
+  if [ "$minor" -gt 27 ]; then
+    return 0
+  elif [ "$minor" -eq 27 ]; then
+    [ "$patch" -ge "$go_min_patch_27" ]
+  elif [ "$minor" -eq "$go_min_minor" ]; then
+    [ "$patch" -ge "$go_min_patch_26" ]
+  else
+    return 1
+  fi
 }
 
 # True when the go on PATH is new enough for the `go install` tools below.

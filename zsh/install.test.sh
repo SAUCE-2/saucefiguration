@@ -50,13 +50,13 @@ for v in v26.14.99 v26.15.0 v26.15.1-rc.1 v27.0.0 N/A; do
     exit 1
   fi
 done
-for v in go1.26.2 go1.26 go1.27.3 go2.0; do
+for v in go1.26.12 go1.26.13 go1.27.5 go1.27.10 go1.28.0 go1.28 go2.0; do
   go_version_ok "$v" || {
     echo "go_version_ok $v should pass" >&2
     exit 1
   }
 done
-for v in go1.19.8 go1.25.3 go1.9 devel garbage; do
+for v in go1.19.8 go1.25.3 go1.26 go1.26.2 go1.26.11 go1.27 go1.27.4 go1.9 devel garbage; do
   go_version_ok "$v" && {
     echo "go_version_ok $v should fail" >&2
     exit 1
