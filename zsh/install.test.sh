@@ -501,6 +501,7 @@ mkdir -p "$tree/zsh/linux" "$tree/zsh/darwin" "$tree/tmux" "$tree/git" "$tree/oh
 printf 'agent rules\n' >"$tree/agents/AGENTS.md"
 # Fails like an offline clone, for the failed-run test below.
 printf '%s\n' '#!/bin/sh' 'echo "tstack: offline" >&2' 'exit 1' >"$tree/agents/update-tstack.sh"
+cp "$script_dir/../agents/tidy-claude.sh" "$tree/agents/tidy-claude.sh"
 printf 'zshrc\n' >"$tree/zsh/linux/.zshrc"
 printf 'zshrc\n' >"$tree/zsh/darwin/.zshrc"
 printf 'tmux\n' >"$tree/tmux/.tmux.conf"
@@ -634,6 +635,46 @@ HOME="$th" TSTACK_DIR="$th/tstack" TSTACK_URL="$ts" bash "$script_dir/../agents/
   echo 'update-tstack failed on an existing clone' >&2
   exit 1
 }
+
+# tidy-claude: turns off listed plugins that are installed, and drops the
+# skill's second copy of its commands and hooks only when Claude loads the
+# skill as a plugin. Edited commands and other hooks stay.
+if have jq; then
+  tc="$work/tidyhome"
+  tcs="$tc/.claude/skills/obsidian-second-brain/commands"
+  mkdir -p "$tcs" "$tc/.claude/commands" "$tc/bin"
+  printf 'a\n' | tee "$tcs/same.md" >"$tc/.claude/commands/same.md"
+  printf 'a\n' >"$tcs/edited.md"
+  printf 'mine\n' >"$tc/.claude/commands/edited.md"
+  cat >"$tc/.claude/settings.json" <<'EOF'
+{"enabledPlugins":{"ponytail@ponytail":true,"other@other":true},
+ "hooks":{"SessionStart":[
+   {"matcher":"","hooks":[{"type":"command","command":"/x/obsidian-second-brain/hooks/load.sh"}]},
+   {"matcher":"","hooks":[{"type":"command","command":"mine.sh"}]}],
+  "PostCompact":[{"matcher":"","hooks":[{"type":"command","command":"/x/obsidian-second-brain/hooks/bg.sh"}]}]}}
+EOF
+  tidy() { HOME="$tc" PATH="$tc/bin:$PATH" bash "$script_dir/../agents/tidy-claude.sh"; }
+  tidy_state() { jq -c '[.enabledPlugins, (.hooks | map_values(length))]' "$tc/.claude/settings.json" | tr -d '\r'; }
+  printf '%s\n' '#!/bin/sh' 'echo none' >"$tc/bin/claude"
+  chmod +x "$tc/bin/claude"
+  tidy >/dev/null
+  [ "$(tidy_state)" = '[{"ponytail@ponytail":false,"other@other":true},{"SessionStart":2,"PostCompact":1}]' ] &&
+    [ -f "$tc/.claude/commands/same.md" ] || {
+    echo "tidy-claude without the skill plugin: $(tidy_state)" >&2
+    exit 1
+  }
+  printf '%s\n' '#!/bin/sh' 'echo obsidian-second-brain@skills-dir' >"$tc/bin/claude"
+  tidy >/dev/null
+  [ "$(tidy_state)" = '[{"ponytail@ponytail":false,"other@other":true},{"SessionStart":1}]' ] &&
+    [ ! -e "$tc/.claude/commands/same.md" ] && [ "$(cat "$tc/.claude/commands/edited.md")" = mine ] || {
+    echo "tidy-claude with the skill plugin: $(tidy_state)" >&2
+    exit 1
+  }
+  [ -z "$(tidy)" ] || {
+    echo 'tidy-claude changed something on a second run' >&2
+    exit 1
+  }
+fi
 
 # authorized_keys on a server: keys only it has survive, after the repo's.
 # The repo's line for a key replaces an old one with another comment.

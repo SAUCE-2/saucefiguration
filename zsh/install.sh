@@ -8,6 +8,8 @@
 #
 #   ./install.sh            install
 #   ./install.sh --dry-run  print the commands instead of running them
+#   ./install.sh --agents   only the agent rules, tstack skills and Claude
+#                           tidy-up; also works in Git Bash on Windows
 #
 # Supports Darwin (Homebrew) plus apt, dnf, pacman, zypper and apk. Every tool
 # here is optional to the shell itself, because the .zshrc guards each one, so a
@@ -651,6 +653,13 @@ install_dotfiles() {
     esac
   done
 
+  install_agent_rules
+}
+
+install_agent_rules() {
+  local root
+  root=${SAUCE_ROOT:-$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)} || return 1
+
   # One global AGENTS.md, copied to where each agent looks for its global
   # rules: Codex, OpenCode and Antigravity read theirs as is. Claude only reads
   # CLAUDE.md, which is not replaced (other tools keep their own blocks in it),
@@ -836,6 +845,14 @@ install_tstack() {
   run "$HOME/.local/bin/update-tstack" || fail "tstack skills"
 }
 
+# Same Claude Code plugins, commands and hooks everywhere (see the script).
+tidy_claude() {
+  local root
+  root=${SAUCE_ROOT:-$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)} || return 1
+  log "Tidying the Claude Code setup"
+  run bash "$root/agents/tidy-claude.sh" || fail "Claude tidy-up"
+}
+
 # Agent CLIs from their vendors' install scripts, the same on Darwin and
 # Linux. Each lands in ~/.local/bin and updates itself, which the Homebrew
 # casks would not. $1 names it, $2 is the script URL, $3.. the binaries that
@@ -876,18 +893,32 @@ if [ "${SAUCE_LIB_ONLY:-0}" = 1 ]; then
   return 0
 fi
 
-case "${1:-}" in
-  "") DRY_RUN=${DRY_RUN:-0} ;;
-  --dry-run) DRY_RUN=1 ;;
-  *)
-    echo "usage: $0 [--dry-run]" >&2
-    exit 64
-    ;;
-esac
+DRY_RUN=${DRY_RUN:-0}
+agents_only=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY_RUN=1 ;;
+    --agents) agents_only=1 ;;
+    *)
+      echo "usage: $0 [--dry-run] [--agents]" >&2
+      exit 64
+      ;;
+  esac
+done
 
 # Vendor scripts and the ~/.local fallback drop binaries here; the verify
 # pass in this same run needs to see them.
 export PATH="$HOME/.local/bin:$PATH"
+
+# No rev stamp here: the other configs were not copied, so the update prompt
+# must still offer a full install.
+if [ "$agents_only" = 1 ]; then
+  install_agent_rules
+  install_tstack
+  tidy_claude
+  [ -z "$failed" ] || exit 1
+  exit 0
+fi
 
 PM=$(detect_pm)
 if [ -z "$PM" ]; then
@@ -1235,6 +1266,7 @@ fi
 install_dotfiles
 install_tmux_plugins
 install_tstack
+tidy_claude
 # Stamp even when a step failed: the configs are in, and an unstamped rev
 # would have every new shell offer the same update again.
 record_install_rev

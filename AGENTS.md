@@ -33,6 +33,10 @@ offers to pull and re-run it when the clone gets new commits.
   pulls github.com/t3dotgg/tstack into `~/.t3/tools/tstack` and copies its
   skills into `~/.claude/skills` and `~/.agents/skills`, leaving other skills
   there alone.
+  `tidy-claude.sh` runs from the clone. It turns off the Claude plugins on its
+  list and removes the second copy of the obsidian-second-brain commands and
+  hooks. Windows has no zsh setup, so run `bash zsh/install.sh --agents` in
+  Git Bash there after pulling. It does only the `agents/` part.
 - `.github/`: CI, PR title check and labels, Dependabot, stale `claude/*`
   branch pruning. `settings.sh` applies the repo settings and `main` ruleset
   (squash only, auto-delete branches, CI required); the user runs it by hand.
