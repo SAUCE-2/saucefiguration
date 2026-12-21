@@ -886,6 +886,34 @@ install_agent_clis() {
     # shellcheck disable=SC2086
     install_agent_cli "$name" "$url" $bins
   done <<<"$agent_clis"
+  install_opencode
+}
+
+# OpenCode 2. Not in the list above because its script installs to
+# ~/.opencode/bin and puts that on PATH by editing .zshrc, which
+# install_dotfiles then overwrites. Link it into ~/.local/bin instead, where
+# T3 Code finds it too; `opencode upgrade` replaces the file behind the link.
+install_opencode() {
+  local bin="$HOME/.opencode/bin/opencode" link="$HOME/.local/bin/opencode"
+  local url=https://opencode.ai/install
+  if [ ! -x "$bin" ]; then
+    if have opencode; then
+      log "OpenCode already installed"
+      return 0
+    fi
+    log "Installing OpenCode"
+    run bash -o pipefail -c "curl -fsSL $url | bash -s -- --no-modify-path" || {
+      warn "could not install OpenCode ($url)"
+      return 0
+    }
+  fi
+  if [ -x "$link" ]; then
+    log "OpenCode already installed"
+    return 0
+  fi
+  log "Linking OpenCode into ~/.local/bin"
+  run mkdir -p "$HOME/.local/bin"
+  run ln -sf "$bin" "$link" || warn "could not link $link"
 }
 
 # install.test.sh sources this file for the functions above and nothing else.
@@ -1226,6 +1254,7 @@ check claude claude || missing=$((missing + 1))
 check agy agy || missing=$((missing + 1))
 check cursor-agent cursor-agent agent || missing=$((missing + 1))
 check codex codex || missing=$((missing + 1))
+check opencode opencode || missing=$((missing + 1))
 
 for entry in $packages; do
   binaries=${entry#*:}

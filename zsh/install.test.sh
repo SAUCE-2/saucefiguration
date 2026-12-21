@@ -296,6 +296,23 @@ printf '%s\n' "$out" | grep -q 'Cursor CLI already installed' || {
   exit 1
 }
 
+# OpenCode must not edit rc files, and a copy that is off PATH only needs the
+# link.
+mkdir -p "$work/ochome"
+out=$(HOME="$work/ochome" PATH=/usr/bin:/bin DRY_RUN=1 install_opencode)
+printf '%s\n' "$out" | grep -q 'https://opencode.ai/install | bash -s -- --no-modify-path' || {
+  printf 'install_opencode dry-run missed the install\n%s\n' "$out" >&2
+  exit 1
+}
+mkdir -p "$work/ochome/.opencode/bin"
+printf '#!/bin/sh\necho opencode v2\n' >"$work/ochome/.opencode/bin/opencode"
+chmod +x "$work/ochome/.opencode/bin/opencode"
+out=$(HOME="$work/ochome" PATH="$work/ochome/.opencode/bin:/usr/bin:/bin" install_opencode)
+[ "$("$work/ochome/.local/bin/opencode")" = 'opencode v2' ] || {
+  printf 'install_opencode did not link the existing binary\n%s\n' "$out" >&2
+  exit 1
+}
+
 # A failed download must warn, not pass an empty script to bash.
 mkdir -p "$work/nocurl"
 printf '#!/bin/sh\nexit 22\n' >"$work/nocurl/curl"

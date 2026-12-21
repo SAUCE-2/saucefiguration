@@ -7,9 +7,9 @@ offers to pull and re-run it when the clone gets new commits.
 - `zsh/`: per-OS `.zshrc` (`darwin/`, `linux/`) and the scripts.
   - `install.sh` installs the tools the zshrc expects (packages, Oh My Zsh,
     nvm/Node/pnpm, Oh My Posh, Wrangler, Go, OpenJDK, tmux plugins, the
-    Claude Code, Antigravity, Cursor and Codex CLIs, ...), then copies the
-    configs below into `$HOME` and records the clone's path and HEAD in
-    `~/.local/state/saucefiguration/`.
+    Claude Code, Antigravity, Cursor, Codex and OpenCode CLIs, ...), then
+    copies the configs below into `$HOME` and records the clone's path and
+    HEAD in `~/.local/state/saucefiguration/`.
   - `check-update.sh` runs from `.zshrc` at shell start. When the clone has
     moved past the recorded rev, it asks [Y/n], fast-forwards and re-runs
     `install.sh`.
