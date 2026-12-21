@@ -16,8 +16,8 @@ Use this shared Obsidian vault in every session, whatever the working directory.
 - On Windows, use `%USERPROFILE%\Notes\AgentBrain`. In WSL, use that same folder under the mounted Windows user profile.
 - Keep project checkouts under `~/repos` on every platform. Use the vault directly. Do not create a compatibility link in the home directory.
 
-- **Start of real work:** read `CRITICAL_FACTS.md` and `index.md` (Claude gets them from a session hook), then the relevant project note in `wiki/projects/` and recent `wiki/logs/`. Search the vault for the topic before asking me to re-explain.
-- **After meaningful work, without being asked:** write a session log in `wiki/logs/YYYY-MM-DD - Description.md`, update or create the project note, append to `wiki/daily/YYYY-MM-DD.md` and `log.md`, and add new notes to `index.md`.
+- **Start of real work:** read `CRITICAL_FACTS.md` and the core sections of `index.md` (Claude gets them from a session hook), then the relevant project note in `wiki/projects/`. Search `wiki/logs/` for the topic before asking me to re-explain.
+- **After meaningful work, without being asked:** log it as set out in the vault's `_CLAUDE.md`, under Session Protocol.
 - Note which machine the work happened on when it matters (paths or tools that exist on one machine only).
 - Never store secrets there. Note where a secret lives, never its value.
 - Read `_CLAUDE.md` in the vault root before writing to it.
@@ -57,10 +57,16 @@ Reference only. Never create, edit, move or delete anything there, except in the
 - A stale rule is worse than none. When a change renames important directories, changes test, lint or build commands, adds or removes a major dependency, or starts or retires a convention, update `AGENTS.md` in the same change.
 - When I correct or undo something you wrote, suggest an `AGENTS.md` edit that would prevent it and ask before making it. Suggest removing rules the model no longer needs.
 
+# Stopping processes
+
+- Only stop a process you started yourself, by the PID or task ID you recorded when you started it. Check its command line first.
+- Never kill by port, process name or pattern. If something you didn't start is in the way, use another port or ask.
+
 # Shell commands
 
 - Probing commands (`which`, `ls`, `cat`, `test`, `grep` on things that may not exist) must not end with a non-zero exit, or T3 Code shows the output as "Failed". Add `2>/dev/null` to each probe and end the command with `; true`.
 - In PowerShell 5.1, don't use `2>&1` on native executables such as `wsl.exe`. Redirect stderr inside the bash command instead. For WSL, put the redirects and `; true` inside the `bash -lc '...'` string.
+- On Windows, never run a `.sh` file by its path alone in hooks, PowerShell or cmd. It opens a Git Bash window. Use `bash "<path>.sh"`.
 
 # T3 Code modes (tstack)
 

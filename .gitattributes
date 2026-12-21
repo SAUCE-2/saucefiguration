@@ -1,0 +1,2 @@
+# Windows clones must keep LF, or Git Bash cannot run the scripts.
+* text=auto eol=lf
