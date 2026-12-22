@@ -10,39 +10,27 @@
 
 # Agent Brain
 
-Use this shared Obsidian vault in every session, whatever the working directory. Syncthing keeps the notes in sync across devices.
+My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Windows: `%USERPROFILE%\Notes\AgentBrain`; WSL uses the Windows copy). Use it in every session, whatever the working directory.
 
-- On macOS and native Linux, use `~/notes/AgentBrain`.
-- On Windows, use `%USERPROFILE%\Notes\AgentBrain`. In WSL, use that same folder under the mounted Windows user profile.
-- Keep project checkouts under `~/repos` on every platform. Use the vault directly. Do not create a compatibility link in the home directory.
-
-- **Start of real work:** read `CRITICAL_FACTS.md` and the core sections of `index.md` (Claude gets them from a session hook), then the relevant project note in `wiki/projects/`. Search `wiki/logs/` for the topic before asking me to re-explain.
-- **After meaningful work, without being asked:** log it as set out in the vault's `_CLAUDE.md`, under Session Protocol.
-- Note which machine the work happened on when it matters (paths or tools that exist on one machine only).
+- Before real work, read `CRITICAL_FACTS.md`, the relevant note in `wiki/projects/`, and search `wiki/logs/` before asking me to re-explain. Claude gets `CRITICAL_FACTS.md` from a session hook.
+- After meaningful work, log it as set out in the vault's `_CLAUDE.md` (Session Protocol), without being asked. Read that file before writing to the vault.
 - Never store secrets there. Note where a secret lives, never its value.
-- Read `_CLAUDE.md` in the vault root before writing to it.
-
-# My personal vault
-
-Obby lives alongside Agent Brain at `~/notes/Obby` on macOS and `%USERPROFILE%\Notes\Obby` on Windows. In WSL, use the same Windows vault.
-
-Reference only. Never create, edit, move or delete anything there, except in the vault’s `+/Agents/` folder, for notes I should see in my own vault. Match Obby's frontmatter: `tags`, `up`, `sources`, `related`, `created: "[[YYYY-MM-DD]]"`.
+- My personal vault, Obby (`~/notes/Obby`, `%USERPROFILE%\Notes\Obby`), is reference only. Write only to its `+/Agents/` folder, matching its frontmatter (`tags`, `up`, `sources`, `related`, `created: "[[YYYY-MM-DD]]"`).
 
 # Git
 
-- Never commit or push straight to `main`, including in private repos, unless I explicitly tell you to. Branch and open a PR.
+- Never commit or push straight to `main`, including in private repos, unless I explicitly say so. Branch and open a PR.
 - Don't stage or commit unless I ask, or a mode like **full stop** calls for it.
-- Before pushing, rebase onto the latest `main` unless I say otherwise, and squash wip or fixup commits into logical ones.
+- Before pushing, rebase onto the latest `main` and squash wip or fixup commits into logical ones.
 - Commit messages are one short sentence in conventional-commit form (`feat(scope): ...`), unless the repo sets its own style.
 - Outside SAUCE-2 repos, don't open a PR unless I ask.
 - Never merge a PR while its checks are pending or failing.
 
 # Public-repo opsec
 
-- Before staging, committing, pushing or opening a PR in any public repository, audit the diff, commit messages, branch name and PR title/body for anything that should stay private.
-- Never publish secrets (keys, credentials, `.env` files), private network details (VPN or overlay network names, private IP ranges, ACLs, open ports), machine details (hostnames, per-host usernames, absolute home directories), private repository names or work, or personal details (real names, account IDs, or any email other than `s@sauce2.com`).
-- Check added lines in the staged diff for private paths, private IPs, credentials and unexpected email addresses before committing.
-- If you find something that should not be public — already committed or not — stop and tell me. Never rewrite history or force-push on your own.
+- Before staging, committing, pushing or opening a PR in a public repository, audit the diff, commit messages, branch name and PR title/body.
+- Never publish secrets, private network details (VPN names, private IPs, ACLs, open ports), machine details (hostnames, usernames, absolute home paths), private repositories or work, or personal details (real names, account IDs, any email other than `s@sauce2.com`).
+- If you find something that should not be public, already committed or not, stop and tell me. Never rewrite history or force-push on your own.
 
 # Tests
 
@@ -51,22 +39,14 @@ Reference only. Never create, edit, move or delete anything there, except in the
 
 # Project rules files
 
-- A project's agent rules go in `AGENTS.md`. Make `CLAUDE.md` the single line `@AGENTS.md`, so every agent reads the same rules.
-- It is loaded every session, so keep it to what an agent needs every time: style rules with a good/bad example, how to run one test and the full suite, where the database schema lives, a high-level directory overview, and the project's scripts. Use a nested `AGENTS.md` for rules that only apply to one package.
-- Human setup and narrative belong in the README; detailed docs (API, spec) go in `docs/`. Link to them instead of repeating them. Leave out secrets and what the model already knows.
-- A stale rule is worse than none. When a change renames important directories, changes test, lint or build commands, adds or removes a major dependency, or starts or retires a convention, update `AGENTS.md` in the same change.
+- A project's agent rules go in `AGENTS.md`; `CLAUDE.md` is the single line `@AGENTS.md`. Keep it to what an agent needs every time, and update it in the same change that makes a rule stale.
 - When I correct or undo something you wrote, suggest an `AGENTS.md` edit that would prevent it and ask before making it. Suggest removing rules the model no longer needs.
 
-# Stopping processes
+# Processes and shell
 
-- Only stop a process you started yourself, by the PID or task ID you recorded when you started it. Check its command line first.
-- Never kill by port, process name or pattern. If something you didn't start is in the way, use another port or ask.
-
-# Shell commands
-
-- Probing commands (`which`, `ls`, `cat`, `test`, `grep` on things that may not exist) must not end with a non-zero exit, or T3 Code shows the output as "Failed". Add `2>/dev/null` to each probe and end the command with `; true`.
-- In PowerShell 5.1, don't use `2>&1` on native executables such as `wsl.exe`. Redirect stderr inside the bash command instead. For WSL, put the redirects and `; true` inside the `bash -lc '...'` string.
-- On Windows, never run a `.sh` file by its path alone in hooks, PowerShell or cmd. It opens a Git Bash window. Use `bash "<path>.sh"`.
+- Only stop a process you started yourself, by the PID or task ID you recorded. Never kill by port, process name or pattern. If something else is in the way, use another port or ask.
+- Probing commands (`which`, `ls`, `cat`, `test`, `grep` on things that may not exist) must not exit non-zero, or T3 Code shows them as "Failed". Add `2>/dev/null` and end with `; true`.
+- Windows: don't use `2>&1` on native executables in PowerShell 5.1 (redirect inside the `bash -lc '...'` string for WSL), and run `.sh` hooks as `bash "<path>.sh"`, never by path alone.
 
 # T3 Code modes (tstack)
 
@@ -75,4 +55,3 @@ Reference only. Never create, edit, move or delete anything there, except in the
 - **council:** Claude Opus (latest, via Claude), GPT Sol (latest, via Codex) and Gemini (latest flagship, via Antigravity; currently `gemini-4-hydrogen`), all at high reasoning effort.
 - **sol-loop:** GPT Sol runs through the Codex provider.
 - Before closing an old or stale PR, run **modernize** on it and give me its verdict.
-
