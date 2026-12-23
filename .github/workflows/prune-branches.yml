@@ -32,14 +32,15 @@ jobs:
         run: |
           cutoff=$(date -u -d '14 days ago' +%s)
           gh api --paginate "repos/$REPO/branches?per_page=100" \
-            --jq '.[] | select(.name | startswith("claude/")) | [.name, .commit.sha] | @tsv' |
-            while IFS=$'\t' read -r branch sha; do
+            --jq '.[] | select(.name | startswith("claude/")) | [.name, .commit.sha, (.name | @uri)] | @tsv' |
+            while IFS=$'\t' read -r branch sha encoded_branch; do
               open=$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq length)
               [ "$open" = 0 ] || continue
               date=$(gh api "repos/$REPO/commits/$sha" --jq .commit.committer.date)
               [ "$(date -u -d "$date" +%s)" -lt "$cutoff" ] || continue
               echo "$branch $sha (last commit $date)"
               if [ "$DRY_RUN" != true ]; then
-                gh api -X DELETE "repos/$REPO/git/refs/heads/$branch" --silent
+                # Unencoded, "foo#1" would delete "foo": the URL ends at the "#".
+                gh api -X DELETE "repos/$REPO/git/refs/heads/$encoded_branch" --silent
               fi
             done
