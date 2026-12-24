@@ -50,7 +50,8 @@ My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Window
 
 # T3 Code modes (tstack)
 
-- A code change in one of my repos (SAUCE-2/*) with no mode named means **full stop**: prove it, review it (see **Choosing a review**), file the PR, babysit it, and leave it ready for me to merge. Merge only when I say **full send**.
+- A code change in one of my repos (SAUCE-2/*) with no mode named means **full stop**: prove it, review it, file the PR, babysit it, and leave it ready for me to merge. Merge only when I say **full send**.
+- **full stop** and **full send** include a Codex review by default, which the tstack skills leave out: after proving the change and before filing the PR, run **sol-loop**. **council** takes its place when the change needs one, and a review I name takes the place of both. The PR is ready for me, or ready to merge in full send, only when the review has approved the behaviour in its final diff. If the rounds that **Choosing a review** allows can't give that, leave the PR open and tell me the review is outstanding.
 - Use Cursor only for Cursor's own models (such as Composer), not for Claude, GPT or Gemini models.
 - **council:** Claude Opus (latest, via Claude), GPT Sol (latest, via Codex) and Gemini (latest flagship, via Antigravity; currently `gemini-4-hydrogen`), all at high reasoning effort.
 - **sol-loop:** GPT Sol runs through the Codex provider.
@@ -60,14 +61,14 @@ My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Window
 
 If I name a review, run that one. If I don't, pick the cheapest one that fits. Reviews use up my plan limits, so judge by what breaks if the change is wrong, not by the size of the diff.
 
-- **Read your own diff (most changes):** docs, copy, styling, config, tests, dependency bumps, and features or fixes where a mistake would be easy to see and undo.
-- **sol-loop, one round at medium effort:** money, stored data, migrations, sync, encryption, auth, permissions, deleting things, concurrency, hard-to-reproduce bugs, or shared code where the tests would miss a break. Run a second round only to check the fix for a blocker or a real bug.
+- **Read your own diff (most changes outside full stop and full send):** docs, copy, styling, config, tests, dependency bumps, and features or fixes where a mistake would be easy to see and undo.
+- **sol-loop, one round at medium effort:** every full stop and full send. Elsewhere: money, stored data, migrations, sync, encryption, auth, permissions, deleting things, concurrency, hard-to-reproduce bugs, or shared code where the tests would miss a break. Run a second round only to check the fix for a blocker or a real bug.
 - **council, one round (rare):** a mistake could lose data, lose money or expose private information, and could not be undone. Ask me before a second round.
 
 Keep the cost down:
 
 - Review once, when the change is finished and its checks pass. Don't review again after a rebase, a nit or a docs edit.
 - Only the agent that owns the PR starts a review. Subagents and reviewers never do.
-- Before a review I didn't name, check Codex's weekly usage: the last `rate_limits` entry in the newest `.jsonl` file under `~/.codex/sessions/`. If `used_percent` is over 60 and `resets_at` hasn't passed, ask me first. If there's no reading, go ahead.
+- Before a review I didn't ask for myself, the one in full stop and full send included, check Codex's weekly usage: the last `rate_limits` entry in the newest `.jsonl` file under `~/.codex/sessions/`. If `used_percent` is over 60 and `resets_at` hasn't passed, ask me first. If there's no reading, go ahead.
 - If a reviewer is out of allowance or unavailable, don't retry or switch to another model. Leave the PR open, tell me the review is outstanding, and don't merge until I decide.
 - In the hand-off, say which review you chose and why, in one line.
