@@ -37,9 +37,9 @@ offers to pull and re-run it when the clone gets new commits.
   list and removes the second copy of the obsidian-second-brain commands and
   hooks. Windows has no zsh setup, so run `bash zsh/install.sh --agents` in
   Git Bash there after pulling. It does only the `agents/` part.
-- `.github/`: CI, PR title check and labels, Dependabot, stale `claude/*`
-  branch pruning. `settings.sh` applies the repo settings and `main` ruleset
-  (squash only, auto-delete branches, CI required); the user runs it by hand.
+- `.github/`: CI, PR title check and labels, Dependabot. `settings.sh`
+  applies the repo settings and `main` ruleset (squash only, auto-delete
+  branches, CI required); the user runs it by hand.
 
 `install.sh` copies whole directories, so a new file in `git/`, `ssh/`,
 `ohmyposh/` or `direnv/` ships on its own. A new config directory needs a
