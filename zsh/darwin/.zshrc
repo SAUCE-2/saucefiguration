@@ -136,7 +136,7 @@ setopt HIST_FIND_NO_DUPS
 # omz's zoxide plugin still sets up `z` and `zi`.
 # Terminals only: agents run commands in shells without one, where zoxide's cd
 # prints a warning each time.
-if [[ -t 1 ]] && (( $+commands[zoxide] )); then
+if [[ -t 0 && -t 1 ]] && (( $+commands[zoxide] )); then
   eval "$(zoxide init --cmd cd zsh)"
 fi
 
