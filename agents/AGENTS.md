@@ -6,6 +6,8 @@
   - Good: `analyse`, `uncategorised`, `normalise`, `colour`
   - Bad: `analyze`, `uncategorized`, `normalize`, `color`
 - **Call out inaccurate or misleading names**, including mine and ones in a plan, instead of carrying them over. Suggest a better name.
+- **No Python.** Don't write or run it, even for a one-off script, a quick sum or an edit across files. Edit files with your edit tool, `sed` or `perl`, and read JSON with `jq`. Write a new script in the language the repo's scripts already use, otherwise in Go or Rust. Existing Python in a repo can still be run and fixed.
+- **Keep words off the screen.** In any UI, no taglines, helper sentences or explanations of what will appear. An empty state is a few words, such as `No accounts yet`. If a screen needs explaining, fix the layout. Never join text with a middot (`·`).
 - **Justify suggestions on their merits.** Say when an idea is copied from another project or plan, and check that it still fits.
 
 # Agent Brain
@@ -25,6 +27,7 @@ My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Window
 - Commit messages are one short sentence in conventional-commit form (`feat(scope): ...`), unless the repo sets its own style.
 - Outside SAUCE-2 repos, don't open a PR unless I ask.
 - Never merge a PR while its checks are pending or failing.
+- End every PR description with `Created with <model> in <harness>.`, such as `Created with Claude Opus 5.6 in Claude Code.` The harness's own "Generated with" line doesn't name the model, so it doesn't replace this one.
 
 # Public-repo opsec
 
@@ -52,6 +55,7 @@ My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Window
 
 - A code change in one of my repos (SAUCE-2/*) with no mode named means **full stop**: prove it, review it, file the PR, babysit it, and leave it ready for me to merge. Merge only when I say **full send**.
 - **full stop** and **full send** include a Codex review by default, which the tstack skills leave out: after proving the change and before filing the PR, run **sol-loop**. **council** takes its place when the change needs one, and a review I name takes the place of both. The PR is ready for me, or ready to merge in full send, only when the review has approved the behaviour in its final diff. If the rounds that **Choosing a review** allows can't give that, leave the PR open and tell me the review is outstanding.
+- In T3 Code, use its `pull_request_*` tools and `ci_logs` for everything to do with a PR or its checks, including reading its state and editing its description. The `gh` commands in the skills are for outside T3 Code.
 - Use Cursor only for Cursor's own models (such as Composer), not for Claude, GPT or Gemini models.
 - **council:** Claude Opus (latest, via Claude), GPT Sol (latest, via Codex) and Gemini (latest flagship, via Antigravity; currently `gemini-4-hydrogen`), all at high reasoning effort.
 - **sol-loop:** GPT Sol runs through the Codex provider.

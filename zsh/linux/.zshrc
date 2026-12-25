@@ -125,7 +125,9 @@ setopt HIST_FIND_NO_DUPS
 
 # Better directory jumping: `cd partial-directory-name`, `cdi` to pick with fzf.
 # omz's zoxide plugin still sets up `z` and `zi`.
-if (( $+commands[zoxide] )); then
+# Terminals only: agents run commands in shells without one, where zoxide's cd
+# prints a warning each time.
+if [[ -t 1 ]] && (( $+commands[zoxide] )); then
   eval "$(zoxide init --cmd cd zsh)"
 fi
 
@@ -163,29 +165,38 @@ fi
 
 # Preferred interactive commands. Each one is guarded because a replacement
 # that is not installed would otherwise shadow the real cat, find or grep.
-if (( $+commands[eza] )); then
-  alias ls='eza --icons --group-directories-first'
-  alias ll='eza -lah --icons --group-directories-first'
-  alias la='eza -a --icons --group-directories-first'
-fi
+# Terminals only: they take different options from the tools they replace, and
+# eza waits for ever on input that is not a terminal. Agents load this file
+# without a terminal, so they get the real tools and Bash's handling of
+# unmatched globs and words that start with =.
+if [[ -t 0 && -t 1 ]]; then
+  if (( $+commands[eza] )); then
+    alias ls='eza --icons --group-directories-first'
+    alias ll='eza -lah --icons --group-directories-first'
+    alias la='eza -a --icons --group-directories-first'
+  fi
 
-# Debian and Ubuntu rename these two; other distros keep the upstream names.
-if (( $+commands[batcat] )); then
-  alias bat='batcat'
-  alias cat='batcat'
-elif (( $+commands[bat] )); then
-  alias cat='bat'
-fi
+  # Debian and Ubuntu rename these two; other distros keep the upstream names.
+  if (( $+commands[batcat] )); then
+    alias bat='batcat'
+    alias cat='batcat'
+  elif (( $+commands[bat] )); then
+    alias cat='bat'
+  fi
 
-if (( $+commands[fdfind] )); then
-  alias fd='fdfind'
-  alias find='fdfind'
-elif (( $+commands[fd] )); then
-  alias find='fd'
-fi
+  if (( $+commands[fdfind] )); then
+    alias fd='fdfind'
+    alias find='fdfind'
+  elif (( $+commands[fd] )); then
+    alias find='fd'
+  fi
 
-(( $+commands[rg] )) && alias grep='rg'
-(( $+commands[lazygit] )) && alias lg='lazygit'
+  (( $+commands[rg] )) && alias grep='rg'
+  (( $+commands[lazygit] )) && alias lg='lazygit'
+else
+  unalias -a # Oh My Zsh's plugins alias ls and grep as well.
+  unsetopt nomatch equals
+fi
 
 # Syntax-highlighted git diffs. Set here rather than as core.pager in
 # .gitconfig, so git on a machine without delta keeps using less.
