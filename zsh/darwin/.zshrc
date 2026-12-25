@@ -42,6 +42,9 @@ plugins=(
   zoxide
   zsh-interactive-cd
 )
+# Without a terminal (as when an agent runs a command), fzf's setup only prints
+# "can't change option: zle".
+[[ -n $TTY ]] || plugins=(${plugins:#fzf})
 
 # omz's tmux plugin prints an error at every start if tmux is missing.
 (( $+commands[tmux] )) && plugins+=(tmux)
@@ -159,7 +162,7 @@ if (( $+commands[direnv] )); then
 fi
 
 # Fuzzy history search with Ctrl+R and file search with Ctrl+T.
-if (( $+commands[fzf] )); then
+if [[ -n $TTY ]] && (( $+commands[fzf] )); then
   source <(fzf --zsh)
 fi
 
