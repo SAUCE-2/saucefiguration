@@ -73,6 +73,5 @@ Keep the cost down:
 
 - Review once, when the change is finished and its checks pass. Don't review again after a rebase, a nit or a docs edit.
 - Only the agent that owns the PR starts a review. Subagents and reviewers never do.
-- Before a review I didn't ask for myself, the one in full stop and full send included, check Codex's weekly usage: the last `rate_limits` entry in the newest `.jsonl` file under `~/.codex/sessions/`. If `used_percent` is over 60 and `resets_at` hasn't passed, ask me first. If there's no reading, go ahead.
 - If a reviewer is out of allowance or unavailable, don't retry or switch to another model. Leave the PR open, tell me the review is outstanding, and don't merge until I decide.
 - In the hand-off, say which review you chose and why, in one line.
