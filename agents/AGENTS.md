@@ -54,7 +54,7 @@ My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Window
 # T3 Code modes (tstack)
 
 - A code change in one of my repos (SAUCE-2/*) with no mode named means **full stop**: prove it, review it, file the PR, babysit it, and leave it ready for me to merge. Merge only when I say **full send**.
-- **full stop** and **full send** include a Codex review by default, which the tstack skills leave out: after proving the change and before filing the PR, run **sol-loop**. **council** takes its place when the change needs one, and a review I name takes the place of both. The PR is ready for me, or ready to merge in full send, only when the review has approved the behaviour in its final diff. If the rounds that **Choosing a review** allows can't give that, leave the PR open and tell me the review is outstanding.
+- **full stop** and **full send** include a Codex review by default, which the tstack skills leave out: after proving the change and before filing the PR, run **sol-loop**. **council** takes its place when the change needs one, and a review I name takes the place of both. The reviewer does not have to approve. Fix or answer its findings within the rounds that **Choosing a review** allows, then carry on, and say in the hand-off what it has not checked.
 - In T3 Code, use its `pull_request_*`, `ci_logs` and `ci_rerun` tools for everything to do with a PR or its checks, including reading its state and editing its description. The `gh` commands in the skills are for outside T3 Code.
 - Use Cursor only for Cursor's own models (such as Composer), not for Claude, GPT or Gemini models.
 - **council:** Claude Opus (latest, via Claude), GPT Sol (latest, via Codex) and Gemini (latest flagship, via Antigravity; currently `gemini-4-hydrogen`), all at high reasoning effort.
@@ -73,5 +73,5 @@ Keep the cost down:
 
 - Review once, when the change is finished and its checks pass. Don't review again after a rebase, a nit or a docs edit.
 - Only the agent that owns the PR starts a review. Subagents and reviewers never do.
-- If a reviewer is out of allowance or unavailable, don't retry or switch to another model. Leave the PR open, tell me the review is outstanding, and don't merge until I decide.
+- If a reviewer is out of allowance or unavailable, don't retry or switch to another model. Carry on without it, merging included in **full send**, and say in the hand-off that the review did not run.
 - In the hand-off, say which review you chose and why, in one line.
