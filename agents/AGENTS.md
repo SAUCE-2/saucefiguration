@@ -61,6 +61,15 @@ My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Window
 - **sol-loop:** GPT Sol runs through the Codex provider.
 - Before closing an old or stale PR, run **modernize** on it and give me its verdict.
 
+# When I add ideas while you work
+
+I flesh a feature out while you build it. Sort each idea yourself, tell me in one line where it went, and carry on. One message can hold several. If I say where an idea goes, do that.
+
+- **This thread:** it corrects or completes what this thread is already building, including what I notice when I try it. Once the PR has been reviewed, only fixes and small tweaks.
+- **Follow-up:** it could ship on its own, or it needs its own screen, stored data, outside service or research. Don't research or build it here. Add it to the issue that covers it, or file one, with what I said and what is still undecided. Group related ideas in one issue, and put my later ones there too, telling its thread if it has started.
+- **When a follow-up starts:** if it needs this PR's code or would edit the same files, after this PR merges. Otherwise now, side by side.
+- **Starting it:** this is my standing request for the new thread, so don't ask. In T3 Code, use `t3_thread_launch` with its own worktree from the latest `origin/main`, and give it the issue and this thread's link. It settles the undecided parts with me before building. If it has to wait, keep watching this PR and launch it when the merge wakes you. Start waiting follow-ups one at a time, passing the rest to the new thread. Outside T3 Code, give me the issue link instead.
+
 # Choosing a review
 
 If I name a review, run that one. If I don't, pick the cheapest one that fits. Reviews use up my plan limits, so judge by what breaks if the change is wrong, not by the size of the diff.
