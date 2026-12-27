@@ -101,7 +101,7 @@ stop and tell the user. Don't rewrite history or force-push on your own.
 bash zsh/install.test.sh
 bash zsh/check-update.test.sh
 shellcheck zsh/*.sh .github/*.sh agents/*.sh
-zsh -n zsh/linux/.zshrc zsh/darwin/.zshrc
+zsh -n zsh/linux/.zshrc && zsh -n zsh/darwin/.zshrc
 # Before committing: every hit in the added lines must be safe to publish.
 git diff main -U0 | grep '^+' | grep -nEi 'ts\.net|tailnet|100\.[0-9]+\.[0-9]+\.|192\.168\.|/Users/|/home/|PRIVATE KEY|token|password|@[a-z0-9-]+\.[a-z]{2,}'
 ```
