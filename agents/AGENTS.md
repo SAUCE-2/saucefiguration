@@ -10,6 +10,14 @@
 - **Keep words off the screen.** In any UI, no taglines, helper sentences or explanations of what will appear. An empty state is a few words, such as `No accounts yet`. If a screen needs explaining, fix the layout. Never join text with a middot (`·`).
 - **Justify suggestions on their merits.** Say when an idea is copied from another project or plan, and check that it still fits.
 
+# Planning new UI
+
+- When I describe a feature, or an idea for one, that people will see, first agree with me what it should do. Then draw a few ways it could look for me to react to. Build it only after I pick one.
+- To redesign a screen that exists, show it as it is now beside the options, and say which one you would pick.
+- Read the `frontend-design` skill first, if it is installed. A look the repo has already approved wins where they disagree, and a change to that look is drawn for me before it is built.
+- Draw with believable data, and check every option at 390px and 1280px before showing it.
+- Use everyday words on screen, such as `Signed out`, not `Session invalidated`.
+
 # Agent Brain
 
 My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Windows: `%USERPROFILE%\Notes\AgentBrain`; WSL uses the Windows copy). Use it in every session, whatever the working directory.
