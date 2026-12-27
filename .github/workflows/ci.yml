@@ -23,15 +23,20 @@ defaults:
 jobs:
   checks:
     name: checks (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
+            runner: ubuntu-latest
             bash: bash
+          # Intel, because GitHub is short of arm64 Macs: jobs waited 5 to 15
+          # minutes or never started (actions/runner-images#15291). `os` is
+          # only the check name here, which the main ruleset requires.
           - os: macos-latest
+            runner: macos-26-intel
             bash: /bin/bash
     steps:
       - uses: actions/checkout@v7
