@@ -103,18 +103,37 @@ jobs:
             exit 1
           }
 
-      - name: install.test.sh
+      # They only read the checkout and write to their own mktemp dirs, so they
+      # run at once. Every one is waited for and reported, even after a failure.
+      - name: Checks
         if: ${{ !cancelled() }}
-        run: ${{ matrix.bash }} zsh/install.test.sh
+        run: |
+          logs=$(mktemp -d)
+          pids=() titles=()
+          start() { # title command...
+            titles+=("$1")
+            shift
+            "$@" >"$logs/${#pids[@]}" 2>&1 &
+            pids+=("$!")
+          }
+          start install.test.sh ${{ matrix.bash }} zsh/install.test.sh
+          start check-update.test.sh ${{ matrix.bash }} zsh/check-update.test.sh
+          start "zsh -n linux" zsh -n zsh/linux/.zshrc
+          start "zsh -n darwin" zsh -n zsh/darwin/.zshrc
+          if [ "$RUNNER_OS" = Linux ]; then
+            start shellcheck shellcheck zsh/*.sh .github/*.sh agents/*.sh
+          fi
 
-      - name: check-update.test.sh
-        if: ${{ !cancelled() }}
-        run: ${{ matrix.bash }} zsh/check-update.test.sh
-
-      - name: shellcheck
-        if: ${{ !cancelled() && runner.os == 'Linux' }}
-        run: shellcheck zsh/*.sh .github/*.sh agents/*.sh
-
-      - name: zsh -n
-        if: ${{ !cancelled() }}
-        run: zsh -n zsh/linux/.zshrc zsh/darwin/.zshrc
+          failed=0
+          for i in "${!pids[@]}"; do
+            status=0
+            wait "${pids[$i]}" || status=$?
+            echo "::group::${titles[$i]} (exit $status)"
+            cat "$logs/$i"
+            echo "::endgroup::"
+            if [ "$status" -ne 0 ]; then
+              echo "::error::${titles[$i]} failed with exit code $status"
+              failed=1
+            fi
+          done
+          exit "$failed"
