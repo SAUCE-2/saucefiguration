@@ -47,8 +47,9 @@ jobs:
           command -v shellcheck >/dev/null || pkgs+=(shellcheck)
           command -v tmux >/dev/null || pkgs+=(tmux)
           if [ "${#pkgs[@]}" -gt 0 ]; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq --no-install-recommends "${pkgs[@]}"
+            # The image ships package indexes; only refresh them if they are stale.
+            install=(sudo NEEDRESTART_SUSPEND=1 apt-get install -y -qq --no-install-recommends "${pkgs[@]}")
+            "${install[@]}" || { sudo apt-get update -qq && "${install[@]}"; }
           fi
 
       - name: Install tmux
