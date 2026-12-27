@@ -1136,6 +1136,17 @@ else
   warn "no npm; Wrangler needs Node.js (npm install --global wrangler)"
 fi
 
+# TanStack CLI (`tanstack`), for scaffolding TanStack apps. Look in npm's own
+# bin, not all of PATH: WSL also sees the copy installed on Windows.
+if [ -x "${npm_prefix:-}/bin/tanstack" ]; then
+  log "TanStack CLI already installed"
+elif have npm; then
+  log "Installing TanStack CLI"
+  run npm install --global @tanstack/cli || warn "npm could not install the TanStack CLI"
+else
+  warn "no npm; TanStack CLI needs Node.js (npm install --global @tanstack/cli)"
+fi
+
 # Completion bootstrap only. Tab still shells out to `cf` later. The .zshrc
 # sources this file; this script does not edit dotfiles.
 if have cf; then
