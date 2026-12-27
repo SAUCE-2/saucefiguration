@@ -52,9 +52,27 @@ jobs:
             "${install[@]}" || { sudo apt-get update -qq && "${install[@]}"; }
           fi
 
+      # The tmux project's own build. Homebrew takes about 18s for tmux and its
+      # dependencies, and minutes on Intel, where it compiles them. To update,
+      # copy the digests from github.com/tmux/tmux-builds/releases.
       - name: Install tmux
         if: runner.os == 'macOS'
-        run: command -v tmux >/dev/null || brew install tmux
+        env:
+          VERSION: 3.8a
+          SHA256_ARM64: 548ea629c0439c44d8fdae413af509aa26e1ede9fc579fd9bdd731ef7d918aa9
+          SHA256_X86_64: d672f75b75151c27554ba0bd2ed18077db3d4117546381ec38ae5e669b2a2aba
+        run: |
+          case "$(uname -m)" in
+            arm64) arch=arm64 sha=$SHA256_ARM64 ;;
+            *) arch=x86_64 sha=$SHA256_X86_64 ;;
+          esac
+          tgz="$RUNNER_TEMP/tmux.tar.gz"
+          curl -fsSL --retry 3 -o "$tgz" \
+            "https://github.com/tmux/tmux-builds/releases/download/v$VERSION/tmux-$VERSION-macos-$arch.tar.gz"
+          echo "$sha  $tgz" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$tgz" -C "$RUNNER_TEMP/bin" tmux
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
 
       # Homebrew's bash comes first on the runner's PATH, and
       # check-update.test.sh runs `bash check-update.sh` through PATH.
