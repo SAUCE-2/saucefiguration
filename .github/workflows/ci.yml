@@ -39,9 +39,16 @@ jobs:
             runner: macos-26-intel
             bash: /bin/bash
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+      # Faster than actions/checkout, most of all on macOS. The repo is public,
+      # so git needs no credentials.
+      - name: Checkout
+        run: |
+          export GIT_TERMINAL_PROMPT=0
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          fetch() { git fetch -q --no-tags --depth=1 origin "$GITHUB_SHA"; }
+          fetch || { sleep 5 && fetch; } || { sleep 10 && fetch; }
+          git checkout -q --detach FETCH_HEAD
 
       # tmux: install.test.sh runs tpm's install step against a real server.
       - name: Install zsh, shellcheck and tmux
