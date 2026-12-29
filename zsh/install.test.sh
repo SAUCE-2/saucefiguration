@@ -13,6 +13,12 @@ file_mode() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
   echo 'pkg_name pacman openssh-client' >&2
   exit 1
 }
+for pm in apt-get zypper; do
+  [ "$(pkg_name "$pm" libatomic)" = libatomic1 ] || {
+    echo "pkg_name $pm libatomic" >&2
+    exit 1
+  }
+done
 [ "$(pkg_name apt-get fd)" = fd-find ] || {
   echo 'pkg_name apt-get fd' >&2
   exit 1

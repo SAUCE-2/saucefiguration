@@ -27,6 +27,8 @@ set -euo pipefail
 packages="
   git:git
   curl:curl
+  unzip:unzip
+  diffutils:cmp
   eza:eza
   bat:bat,batcat
   fd:fd,fdfind
@@ -107,6 +109,7 @@ pkg_name() {
     apt-get:fd | dnf:fd) echo fd-find ;;
     dnf:command-not-found) echo PackageKit-command-not-found ;;
     pacman:command-not-found) echo pkgfile ;;
+    apt-get:libatomic | zypper:libatomic) echo libatomic1 ;;
     dnf:openssh-client) echo openssh-clients ;;
     pacman:openssh-client | zypper:openssh-client) echo openssh ;;
     zypper:micro) echo micro-editor ;;
@@ -278,7 +281,7 @@ install_user() {
   }
 
   case "$pkg" in
-    git | curl) return 1 ;;
+    git | curl | unzip | diffutils) return 1 ;;
     fzf-tab | zsh-autosuggestions | zsh-syntax-highlighting)
       dest="$HOME/.local/share/$pkg"
       [ -f "$dest/$pkg.zsh" ] && return 0
@@ -1046,6 +1049,13 @@ if [ "$PM" != brew ]; then
   fi
 fi
 
+# The Node.js builds nvm downloads link against libatomic, which minimal
+# installs of Ubuntu, Fedora and Arch lack.
+if [ "$PM" != brew ] && [ "$PM_WRITE" = 1 ]; then
+  log "Installing libatomic (needed by Node.js)"
+  install_pkg libatomic || warn "$PM could not install '$(pkg_name "$PM" libatomic)'; Node.js may not start"
+fi
+
 # Node.js the way nodejs.org suggests: nvm, then Node, then pnpm via Corepack.
 # Same on Darwin; nvm does not support its Homebrew formula.
 export NVM_DIR="$HOME/.nvm"
@@ -1181,12 +1191,14 @@ if ! go_new_enough; then
     install_go_user || warn "could not install Go; install Go 1.$go_min_minor+ yourself for bootdev and subfinder"
   fi
 fi
+# Neither tool below needs cgo. Go turns it on when it finds gcc, which apt can
+# install without the C headers, and the build then fails.
 # Boot.dev CLI. https://github.com/bootdotdev/bootdev
 if have bootdev; then
   log "Boot.dev CLI already installed"
 elif go_new_enough || [ "${DRY_RUN:-0}" = 1 ]; then
   log "Installing Boot.dev CLI"
-  run go install github.com/bootdotdev/bootdev@latest ||
+  run env CGO_ENABLED=0 go install github.com/bootdotdev/bootdev@latest ||
     warn "go install bootdev failed"
 fi
 # subfinder: passive subdomain enumeration.
@@ -1195,7 +1207,7 @@ if have subfinder; then
   log "subfinder already installed"
 elif go_new_enough || [ "${DRY_RUN:-0}" = 1 ]; then
   log "Installing subfinder"
-  run go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest ||
+  run env CGO_ENABLED=0 go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest ||
     warn "go install subfinder failed"
 fi
 
