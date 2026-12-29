@@ -27,7 +27,7 @@ My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Window
 - Commit messages are one short sentence in conventional-commit form (`feat(scope): ...`), unless the repo sets its own style.
 - Outside SAUCE-2 repos, don't open a PR unless I ask.
 - Never merge a PR while its checks are pending or failing.
-- End every PR description with `Created with <model> in <harness>.`, such as `Created with Claude Opus 5.6 in Claude Code.` The harness's own "Generated with" line doesn't name the model, so it doesn't replace this one.
+- Unless the repo bans AI attribution, end every PR description with `Created with <model> in <harness>.`, such as `Created with Claude Opus 5.6 in Claude Code.` The harness's own "Generated with" line doesn't name the model, so it doesn't replace this one.
 
 # Public-repo opsec
 
@@ -38,7 +38,7 @@ My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Window
 # Tests
 
 - Prefer tests that run real code over mocks. When logic can only be tested through mocks, say so and suggest how to split it out.
-- While working, run only the tests for what you're changing. Run the full suite before filing a PR.
+- While working, run only the tests for what you're changing. Where CI runs the full suite on pull requests, leave the full suite to CI; otherwise run it once before filing the PR.
 
 # Project rules files
 
@@ -55,6 +55,7 @@ My shared Obsidian vault and your long-term memory: `~/notes/AgentBrain` (Window
 
 - A code change in one of my repos (SAUCE-2/*) with no mode named means **full stop**: prove it, review it, file the PR, babysit it, and leave it ready for me to merge. Merge only when I say **full send**.
 - **full stop** and **full send** include a Codex review by default, which the tstack skills leave out: after proving the change and before filing the PR, run **sol-loop**. **council** takes its place when the change needs one, and a review I name takes the place of both. The reviewer does not have to approve. Fix or answer its findings within the rounds that **Choosing a review** allows, then carry on, and say in the hand-off what it has not checked.
+- These rules win over a tstack skill that allows more review rounds than **Choosing a review**, closes an old or stale PR before **modernize** has given its verdict, merges while any check is pending or failing, or adds AI attribution where the repo bans it.
 - In T3 Code, use its `pull_request_*`, `ci_logs` and `ci_rerun` tools for everything to do with a PR or its checks, including reading its state and editing its description. The `gh` commands in the skills are for outside T3 Code.
 - Use Cursor only for Cursor's own models (such as Composer), not for Claude, GPT or Gemini models.
 - **council:** Claude Opus (latest, via Claude), GPT Sol (latest, via Codex) and Gemini (latest flagship, via Antigravity; currently `gemini-4-hydrogen`), all at high reasoning effort.
